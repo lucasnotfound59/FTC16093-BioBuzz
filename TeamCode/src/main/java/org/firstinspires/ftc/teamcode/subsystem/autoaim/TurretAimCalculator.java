@@ -99,7 +99,22 @@ public final class TurretAimCalculator {
             double[] flightDist, double[] flightTime,
             int iterations
     ) {
-        double t = interpolate(flightDist, flightTime,
+        return solveMovingShot(releaseX, releaseY, vx, vy, targetX, targetY,
+                flightDist, flightTime, iterations, 1.0);
+    }
+
+    /**
+     * timeScale 把飞行时间表整体放大/缩小，用来在场上微调跑打提前量：
+     * 球落点偏向底盘运动方向（提前量不够）→ 调大；偏向反方向 → 调小。
+     */
+    public static ShotSolution solveMovingShot(
+            double releaseX, double releaseY,
+            double vx, double vy,
+            double targetX, double targetY,
+            double[] flightDist, double[] flightTime,
+            int iterations, double timeScale
+    ) {
+        double t = timeScale * interpolate(flightDist, flightTime,
                 Math.hypot(targetX - releaseX, targetY - releaseY), 0.0);
         double usedT = t;
         double virtualX = targetX;
@@ -111,7 +126,7 @@ public final class TurretAimCalculator {
             virtualX = targetX - vx * usedT;
             virtualY = targetY - vy * usedT;
             distance = Math.hypot(virtualX - releaseX, virtualY - releaseY);
-            t = interpolate(flightDist, flightTime, distance, 0.0);
+            t = timeScale * interpolate(flightDist, flightTime, distance, 0.0);
         }
         return new ShotSolution(virtualX, virtualY, distance, usedT);
     }

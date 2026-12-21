@@ -36,6 +36,8 @@ public class AutoAimSubsystem {
     private double holdAngle = 0.0;
     private boolean shootOnTheMove = false;
     private boolean braking = false;
+    private Supplier<Pose> aimPointSupplier = FieldConstants::getAimPose;
+    private double flightTimeScale = 1.0;
 
     private long lastTimeNanos = 0;
     private boolean hasHistory = false;
@@ -157,6 +159,24 @@ public class AutoAimSubsystem {
         return measuredVelocity;
     }
 
+    /** 改瞄准点（例如蓝方瞄镜像后的 HIVE）。默认是 FieldConstants.getAimPose()。 */
+    public void setAimPointSupplier(Supplier<Pose> aimPointSupplier) {
+        this.aimPointSupplier = Objects.requireNonNull(aimPointSupplier);
+    }
+
+    public Pose getAimPoint() {
+        return aimPointSupplier.get();
+    }
+
+    /** 飞行时间表整体比例，只影响跑打提前量。默认 1.0。 */
+    public void setFlightTimeScale(double flightTimeScale) {
+        this.flightTimeScale = flightTimeScale;
+    }
+
+    public double getFlightTimeScale() {
+        return flightTimeScale;
+    }
+
     public void setShootOnTheMove(boolean shootOnTheMove) {
         this.shootOnTheMove = shootOnTheMove;
     }
@@ -197,7 +217,7 @@ public class AutoAimSubsystem {
     public Pose getVirtualTarget() {
         return shot != null
                 ? new Pose(shot.virtualX, shot.virtualY, 0.0)
-                : FieldConstants.getAimPose();
+                : aimPointSupplier.get();
     }
 
     public void update() {
@@ -230,7 +250,7 @@ public class AutoAimSubsystem {
         ChassisMotionPredictor.Prediction release =
                 predictor.predict(robot, releaseHorizon, braking);
 
-        Pose aim = FieldConstants.getAimPose();
+        Pose aim = aimPointSupplier.get();
         Pose releasePivot = pivotOf(release);
         double[] releasePivotVel = pivotVelocity(release, releasePivot);
 
@@ -240,7 +260,8 @@ public class AutoAimSubsystem {
                 inherit * releasePivotVel[0], inherit * releasePivotVel[1],
                 aim.x(), aim.y(),
                 AutoAimConfig.FLIGHT_DIST_IN, AutoAimConfig.FLIGHT_TIME_SEC,
-                AutoAimConfig.LEAD_ITERATIONS
+                AutoAimConfig.LEAD_ITERATIONS,
+                flightTimeScale
         );
 
         fieldAngle = Math.atan2(shot.virtualY - releasePivot.y(), shot.virtualX - releasePivot.x())

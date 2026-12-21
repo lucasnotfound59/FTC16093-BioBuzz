@@ -71,6 +71,7 @@ public class ShooterSubsystem extends SubsystemBase {
 
     private State state = State.ACCELERATE;
     private double customVel = 0.0;
+    private double customHood = Double.NaN;
     private DoubleSupplier distanceSupplier = null;
     private double lastDistance = Double.NaN;
 
@@ -125,6 +126,14 @@ public class ShooterSubsystem extends SubsystemBase {
 
     public void setVelocity(double velocity) {
         customVel = velocity;
+        customHood = Double.NaN;
+        setState(State.CUSTOM);
+    }
+
+    /** 手动指定飞轮速度和 Hood（跑打程序按模型算好后每个循环调用）。 */
+    public void setVelocityAndHood(double velocity, double hood) {
+        customVel = velocity;
+        customHood = hood;
         setState(State.CUSTOM);
     }
 
@@ -211,7 +220,12 @@ public class ShooterSubsystem extends SubsystemBase {
     @Override
     public void periodic() {
         lastDistance = readShotDistance();
-        double hoodTarget = Double.isNaN(lastDistance) ? HOOD_POSITION : hoodForDistance(lastDistance);
+        double hoodTarget;
+        if (state == State.CUSTOM && !Double.isNaN(customHood)) {
+            hoodTarget = customHood;
+        } else {
+            hoodTarget = Double.isNaN(lastDistance) ? HOOD_POSITION : hoodForDistance(lastDistance);
+        }
         hood.setPosition(Range.clip(hoodTarget, 0.0, 1.0));
         updateControlMode();
         measuredVel = shooterL.getVelocity();
