@@ -37,7 +37,7 @@ import java.util.List;
  * 跑打比赛程序和跑打标定程序的公共部分：硬件初始化、开车、送球、红蓝瞄准点、读写标定表。
  *
  * <p>红蓝只差瞄准点和复位位姿：蓝方 = 红方镜像（{@link Alliance#fromRed}）。
- * 起点和复位位姿沿用 TeleOp Solo 里的参数。
+ * 起点用 {@link SotmConfig#START_X} 等（默认场地正中间），两个靠墙复位点沿用 TeleOp Solo 里的参数。
  */
 public abstract class SotmOpModeBase extends CommandOpModeEx {
 
@@ -120,8 +120,8 @@ public abstract class SotmOpModeBase extends CommandOpModeEx {
     }
 
     protected Pose startPose() {
-        return alliance().fromRed(new Pose(TeleOpSolo.START_X, TeleOpSolo.START_Y,
-                Math.toRadians(TeleOpSolo.START_HEADING_DEG)));
+        return alliance().fromRed(new Pose(SotmConfig.START_X, SotmConfig.START_Y,
+                Math.toRadians(SotmConfig.START_HEADING_DEG)));
     }
 
     protected Pose resetPose() {

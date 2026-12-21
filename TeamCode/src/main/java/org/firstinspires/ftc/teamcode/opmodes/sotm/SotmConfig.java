@@ -19,6 +19,14 @@ public class SotmConfig {
     /** 扣扳机时是否必须云台锁定、飞轮到速才送球（X 切换）。 */
     public static boolean REQUIRE_READY_DEFAULT = true;
 
+    /**
+     * 起始位姿（红方坐标，蓝方自动镜像）：没有从自动程序接过位姿时用它，Back / 右摇杆按下也复位到这里。
+     * 默认场地正中间，车头朝 +y（和 TeleOp Solo 的起点朝向一样）。
+     */
+    public static double START_X = 70.75;
+    public static double START_Y = 70.75;
+    public static double START_HEADING_DEG = 90.0;
+
     /** 飞轮速度安全上限 (ticks/s)。 */
     public static double MAX_VEL = 2500;
 
